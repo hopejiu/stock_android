@@ -82,6 +82,11 @@ const useStyles = makeStyles({
     marginBottom: "8px",
     padding: "14px 16px",
   },
+  upcomingCard: {
+    marginBottom: "8px",
+    padding: "14px 16px",
+    borderLeft: `4px solid ${tokens.colorPaletteDarkOrangeBorderActive}`,
+  },
   dividendBody: {
     display: "flex",
     justifyContent: "space-between",
@@ -630,7 +635,7 @@ export function MainPage() {
                 {upcomingDividends
                   .filter((d) => selectedStockIds.length === 0 || selectedStockIds.includes(d.stock_id))
                   .map((d) => (
-                    <Card key={`upcoming-${d.stock_id}-${d.notice_date}`} className={styles.dividendCard}>
+                    <Card key={`upcoming-${d.stock_id}-${d.notice_date}`} className={styles.upcomingCard}>
                       <div className={styles.dividendBody}>
                         <div className={styles.dividendInfo}>
                           <Text weight="semibold">{d.stock_name}</Text>
@@ -654,7 +659,23 @@ export function MainPage() {
               </div>
             )}
 
-            {/* Dividend list */}
+            {/* ── Upcoming / Paid divider ── */}
+            {upcomingDividends.length > 0 && filteredDividends.length > 0 && (
+              <div style={{ margin: "20px 0", borderTop: `2px solid ${tokens.colorNeutralStroke3}` }} />
+            )}
+
+            {/* ── Paid dividends ── */}
+            {filteredDividends.length > 0 && (
+              <div style={{ marginBottom: 12 }}>
+                <Text weight="semibold" size={300}>
+                  已发放分红
+                </Text>
+                <Text size={200} style={{ color: tokens.colorNeutralForeground3, marginLeft: 8 }}>
+                  （{filteredDividends.length} 笔）
+                </Text>
+              </div>
+            )}
+
             {filteredDividends.length === 0 && !loading && (
               <div className={styles.emptyState}>
                 <Search20Regular className={styles.emptyIcon} />

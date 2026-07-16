@@ -24,6 +24,7 @@ import {
   Checkmark20Regular,
 } from "@fluentui/react-icons";
 import { writeText, readText } from "@tauri-apps/plugin-clipboard-manager";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Stock } from "./types";
 import { searchStocks } from "./api/sohu";
 import * as db from "./api/tauri";
@@ -173,6 +174,21 @@ export function StockPanel({ open, onOpenChange, stocks, notify, onStocksChanged
       setEditingStock(null);
     }
   }, [open]);
+
+  // Intercept Android back button → close dialog instead of exiting app
+  useEffect(() => {
+    if (!open) return;
+    let unlisten: () => void;
+    getCurrentWindow().onCloseRequested(async (event) => {
+      event.preventDefault();
+      onOpenChange(false);
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      unlisten?.();
+    };
+  }, [open, onOpenChange]);
 
   // Debounced search — skip during IME composition (Chinese input)
   useEffect(() => {
